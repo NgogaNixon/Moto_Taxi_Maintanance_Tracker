@@ -1,15 +1,33 @@
 # MotoCare - Moto Taxi Maintenance Tracker
 
-ASP.NET Core Web API (.NET 8).
+- `MotoCare.Api`: ASP.NET Core Web API (.NET 8)
+- `motocare-web`: React frontend (Vite)
 
 ## Run
 
+Start the API:
+
 ```
 cd MotoCare.Api
-dotnet run
+dotnet run --launch-profile http
 ```
 
-Open `/swagger` to try the API.
+API runs on http://localhost:5222. Open http://localhost:5222/swagger to try it.
+
+Start the frontend in a second terminal:
+
+```
+cd motocare-web
+npm install
+npm run dev
+```
+
+Frontend runs on http://localhost:5173.
+
+## Calling the API from React
+
+Start every API route with `api/`, for example `[Route("api/motorcycles")]`.
+In React, call it without the host: `fetch('/api/motorcycles')`. Vite forwards it to the API.
 
 ## Branches
 
@@ -20,4 +38,5 @@ Open `/swagger` to try the API.
 | 3 | `repairs` | Service requests and repairs |
 | 4 | `parts-reports` | Spare parts, costs, reports |
 
+Each member builds the API endpoints and the React pages for their own part.
 Work only on your own branch. Open a pull request into `main` when your part is ready.
