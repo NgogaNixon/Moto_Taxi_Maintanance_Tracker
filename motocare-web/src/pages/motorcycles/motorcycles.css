@@ -1,0 +1,129 @@
+.moto-page {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 20px 16px;
+}
+
+.moto-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.moto-header h1 {
+  margin: 0;
+}
+
+.moto-header .btn {
+  margin-left: 0;
+}
+
+.moto-page input,
+.moto-page select {
+  padding: 10px;
+  font-size: 1em;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.moto-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.moto-tools input,
+.moto-tools select {
+  flex: 1;
+  min-width: 180px;
+}
+
+.moto-tools .btn {
+  margin-left: 0;
+}
+
+.moto-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.moto-form label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.moto-form input,
+.moto-form select {
+  width: 100%;
+}
+
+.moto-form-actions {
+  grid-column: 1 / -1;
+}
+
+.moto-form-actions .btn:first-child {
+  margin-left: 0;
+}
+
+.moto-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--card);
+  border: 1px solid var(--border);
+}
+
+.moto-table th,
+.moto-table td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+.moto-table td:last-child {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.btn-small {
+  padding: 6px 10px;
+  font-size: 0.9em;
+}
+
+.moto-empty {
+  color: var(--muted);
+}
+
+.moto-message {
+  margin-bottom: 16px;
+}
+
+.moto-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin: 16px 0;
+}
+
+.moto-links .btn {
+  margin-left: 0;
+}
+
+@media (max-width: 600px) {
+  .hide-sm {
+    display: none;
+  }
+
+  .moto-table td:last-child {
+    white-space: normal;
+  }
+}
