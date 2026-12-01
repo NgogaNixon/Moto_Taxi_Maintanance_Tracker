@@ -5,7 +5,10 @@ export default defineConfig({
   plugins: [react()],
   server: {
     proxy: {
-      '/api': 'http://localhost:5222',
+      '/api': {
+        target: 'https://localhost:7251',
+        secure: false,
+      },
     },
   },
 })
