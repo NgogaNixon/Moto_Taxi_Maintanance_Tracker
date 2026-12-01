@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using MotoCare.Api.Data;
+using MotoCare.Api.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -35,6 +37,25 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    db.Database.Migrate();
+
+    if (!db.Users.Any(u => u.Role == "Admin"))
+    {
+        var admin = new User
+        {
+            FullName = "Admin",
+            Email = "admin@motocare.com",
+            Role = "Admin"
+        };
+        admin.PasswordHash = new PasswordHasher<User>().HashPassword(admin, "Admin123!");
+        db.Users.Add(admin);
+        db.SaveChanges();
+    }
+}
 
 if (app.Environment.IsDevelopment())
 {
