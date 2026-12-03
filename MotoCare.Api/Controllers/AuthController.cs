@@ -8,6 +8,8 @@ using Microsoft.EntityFrameworkCore;
 using MotoCare.Api.Data;
 using MotoCare.Api.Dtos;
 using MotoCare.Api.Models;
+using MotoCare.Api.Security;
+using OtpNet;
 
 namespace MotoCare.Api.Controllers;
 
@@ -27,6 +29,10 @@ public class AuthController : ControllerBase
     public async Task<IActionResult> Register(RegisterRequest request)
     {
         var email = request.Email.Trim().ToLower();
+
+        var passwordProblem = PasswordRules.Check(request.Password, email);
+        if (passwordProblem != null)
+            return BadRequest(new { message = passwordProblem });
 
         if (await _context.Users.AnyAsync(u => u.Email == email))
             return BadRequest(new { message = "This email is already registered." });
@@ -58,6 +64,13 @@ public class AuthController : ControllerBase
         if (result == PasswordVerificationResult.Failed)
             return Unauthorized(new { message = "Wrong email or password." });
 
+        if (user.Role == "Admin")
+        {
+            var codeResult = await CheckAdminCode(user, request.Code);
+            if (codeResult != null)
+                return codeResult;
+        }
+
         await SignInUser(user);
 
         return Ok(new { id = user.Id, fullName = user.FullName, role = user.Role });
@@ -80,6 +93,36 @@ public class AuthController : ControllerBase
             fullName = User.Identity!.Name,
             role = User.FindFirstValue(ClaimTypes.Role)
         });
+    }
+
+    private async Task<IActionResult?> CheckAdminCode(User user, string? code)
+    {
+        if (string.IsNullOrEmpty(user.MfaSecret))
+        {
+            user.MfaSecret = Base32Encoding.ToString(KeyGeneration.GenerateRandomKey(20));
+            await _context.SaveChangesAsync();
+        }
+
+        if (string.IsNullOrWhiteSpace(code))
+        {
+            if (user.MfaEnabled)
+                return Ok(new { mfaRequired = true });
+
+            var uri = $"otpauth://totp/MotoCare:{Uri.EscapeDataString(user.Email)}?secret={user.MfaSecret}&issuer=MotoCare";
+            return Ok(new { mfaRequired = true, setupKey = user.MfaSecret, otpauthUri = uri });
+        }
+
+        var totp = new Totp(Base32Encoding.ToBytes(user.MfaSecret));
+        if (!totp.VerifyTotp(code.Trim(), out _, VerificationWindow.RfcSpecifiedNetworkDelay))
+            return Unauthorized(new { message = "Wrong or expired code." });
+
+        if (!user.MfaEnabled)
+        {
+            user.MfaEnabled = true;
+            await _context.SaveChangesAsync();
+        }
+
+        return null;
     }
 
     private async Task SignInUser(User user)

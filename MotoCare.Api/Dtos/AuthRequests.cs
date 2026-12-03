@@ -10,7 +10,7 @@ public class RegisterRequest
     [Required, EmailAddress, StringLength(150)]
     public string Email { get; set; } = string.Empty;
 
-    [Required, StringLength(100, MinimumLength = 8)]
+    [Required]
     public string Password { get; set; } = string.Empty;
 }
 
@@ -21,4 +21,6 @@ public class LoginRequest
 
     [Required]
     public string Password { get; set; } = string.Empty;
+
+    public string? Code { get; set; }
 }

@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { api, errorText } from '../api.js'
+import { passwordChecks } from '../passwordRules.js'
 import '../auth.css'
+import '../password.css'
 
 function Register() {
   const navigate = useNavigate()
@@ -13,12 +15,16 @@ function Register() {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
+  const checks = passwordChecks(password, email)
+  const metCount = checks.filter((c) => c.ok).length
+  const strength = metCount === checks.length ? 'good' : metCount >= 4 ? 'mid' : 'low'
+
   async function handleSubmit(e) {
     e.preventDefault()
     setError('')
 
-    if (password.length < 8) {
-      setError('Password must be at least 8 characters.')
+    if (metCount < checks.length) {
+      setError('Please meet all the password rules.')
       return
     }
     if (password !== confirm) {
@@ -64,15 +70,34 @@ function Register() {
         <input
           id="password"
           type="password"
+          autoComplete="new-password"
+          maxLength={100}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
         />
 
+        {password.length > 0 && (
+          <div aria-live="polite">
+            <div className={`pw-bar ${strength}`}>
+              <span style={{ width: (metCount / checks.length) * 100 + '%' }}></span>
+            </div>
+            <ul className="pw-list">
+              {checks.map((check) => (
+                <li key={check.label} className={check.ok ? 'met' : ''}>
+                  {check.ok ? '✓ ' : '○ '}
+                  {check.label}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
         <label htmlFor="confirm">Confirm password</label>
         <input
           id="confirm"
           type="password"
+          autoComplete="new-password"
           value={confirm}
           onChange={(e) => setConfirm(e.target.value)}
           required

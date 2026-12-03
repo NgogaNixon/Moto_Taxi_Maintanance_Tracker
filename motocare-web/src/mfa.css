@@ -1,0 +1,29 @@
+.qr-box {
+  display: inline-block;
+  margin: 0.8rem 0;
+  padding: 10px;
+  background: #ffffff;
+  border-radius: 6px;
+}
+
+.setup-key {
+  display: block;
+  margin: 0.4rem 0 1rem;
+  padding: 0.5rem;
+  font-family: monospace;
+  font-size: 0.95rem;
+  word-break: break-all;
+  background: var(--bg);
+  border: 1px dashed var(--border);
+  border-radius: 4px;
+}
+
+.link-btn {
+  padding: 0;
+  font: inherit;
+  color: var(--primary);
+  background: none;
+  border: none;
+  text-decoration: underline;
+  cursor: pointer;
+}
