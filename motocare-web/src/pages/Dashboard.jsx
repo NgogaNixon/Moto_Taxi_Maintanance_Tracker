@@ -1,28 +1,27 @@
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { useAuth } from '../AuthContext.jsx'
+import { menuItems } from '../menu.js'
 
 function Dashboard() {
-  const { user, loading, logout } = useAuth()
-  const navigate = useNavigate()
+  const { user } = useAuth()
 
-  if (loading) {
-    return <p className="center-note">Loading...</p>
-  }
-
-  if (!user) {
-    return <Navigate to="/login" replace />
-  }
-
-  async function handleLogout() {
-    await logout()
-    navigate('/')
-  }
+  const shortcuts = menuItems.filter(
+    (item) => item.path !== '/dashboard' && item.roles.includes(user.role)
+  )
 
   return (
-    <div className="center-note">
-      <h1>Hello, {user.fullName}</h1>
-      <p>Your role: {user.role}</p>
-      <button className="btn" onClick={handleLogout}>Logout</button>
+    <div>
+      <h1 className="page-title">Hello, {user.fullName}</h1>
+      <p className="page-sub">Where do you want to go?</p>
+
+      <div className="shortcuts">
+        {shortcuts.map((item) => (
+          <Link key={item.path} to={item.path} className="shortcut">
+            <span className="plate small">{item.short}</span>
+            {item.label}
+          </Link>
+        ))}
+      </div>
     </div>
   )
 }

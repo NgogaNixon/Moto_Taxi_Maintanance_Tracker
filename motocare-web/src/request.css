@@ -1,0 +1,25 @@
+.fab {
+  position: fixed;
+  right: 1.2rem;
+  bottom: 1.2rem;
+  z-index: 8;
+  padding: 0.8rem 1.4rem;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--primary-text);
+  text-decoration: none;
+  background: var(--primary);
+  border: 2px solid var(--text);
+  border-radius: 4px;
+  box-shadow: 0 4px 0 var(--text);
+}
+
+.fab:hover {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--text);
+}
+
+.content {
+  padding-bottom: 6rem;
+}

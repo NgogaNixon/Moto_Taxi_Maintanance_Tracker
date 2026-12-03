@@ -1,9 +1,25 @@
 import { Routes, Route } from 'react-router-dom'
 import { AuthProvider } from './AuthContext.jsx'
+import RequireAuth from './components/RequireAuth.jsx'
+import Layout from './components/Layout.jsx'
 import Welcome from './pages/Welcome.jsx'
 import Login from './pages/Login.jsx'
 import Register from './pages/Register.jsx'
 import Dashboard from './pages/Dashboard.jsx'
+import AccessDenied from './pages/AccessDenied.jsx'
+
+// Member 2 imports go here
+
+
+// Member 3 imports go here
+
+
+// Member 4 imports go here
+
+
+function NotBuilt() {
+  return <p className="page-note">This page is not built yet.</p>
+}
 
 function App() {
   return (
@@ -12,7 +28,24 @@ function App() {
         <Route path="/" element={<Welcome />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
-        <Route path="/dashboard" element={<Dashboard />} />
+
+        <Route element={<RequireAuth />}>
+          <Route element={<Layout />}>
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/access-denied" element={<AccessDenied />} />
+
+            {/* Member 2 routes go here */}
+
+
+            {/* Member 3 routes go here */}
+
+
+            {/* Member 4 routes go here */}
+
+
+            <Route path="*" element={<NotBuilt />} />
+          </Route>
+        </Route>
       </Routes>
     </AuthProvider>
   )
