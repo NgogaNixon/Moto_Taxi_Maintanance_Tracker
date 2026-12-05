@@ -1,0 +1,33 @@
+.display-controls {
+  position: fixed;
+  left: 0.9rem;
+  bottom: 0.9rem;
+  z-index: 30;
+  display: flex;
+  gap: 0.4rem;
+  padding: 0.4rem;
+  background: var(--card);
+  border: 2px solid var(--text);
+  border-radius: 8px;
+  box-shadow: 0 3px 0 var(--text);
+}
+
+.display-controls button {
+  padding: 0.4rem 0.8rem;
+  font: inherit;
+  font-weight: 700;
+  color: var(--text);
+  background: transparent;
+  border: 2px solid var(--border);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.display-controls button:hover:not(:disabled) {
+  border-color: var(--text);
+}
+
+.display-controls button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}

@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react'
-import { api } from './api.js'
+import { api, clearCache } from './api.js'
 
 const AuthContext = createContext(null)
 
@@ -16,9 +16,13 @@ export function AuthProvider({ children }) {
     })
   }, [])
 
-  async function login(email, password) {
-    const result = await api('/api/auth/login', 'POST', { email, password })
-    if (result.ok) {
+  async function login(email, password, code) {
+    const result = await api('/api/auth/login', 'POST', {
+      email,
+      password,
+      code: code || null,
+    })
+    if (result.ok && !result.data.mfaRequired) {
       setUser(result.data)
     }
     return result
@@ -26,6 +30,7 @@ export function AuthProvider({ children }) {
 
   async function logout() {
     await api('/api/auth/logout', 'POST')
+    clearCache()
     setUser(null)
   }
 

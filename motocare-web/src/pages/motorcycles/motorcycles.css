@@ -1,24 +1,6 @@
 .moto-page {
   max-width: 1000px;
   margin: 0 auto;
-  padding: 20px 16px;
-}
-
-.moto-header {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 16px;
-}
-
-.moto-header h1 {
-  margin: 0;
-}
-
-.moto-header .btn {
-  margin-left: 0;
 }
 
 .moto-page input,
@@ -104,18 +86,6 @@
 
 .moto-message {
   margin-bottom: 16px;
-}
-
-.moto-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  justify-content: center;
-  margin: 16px 0;
-}
-
-.moto-links .btn {
-  margin-left: 0;
 }
 
 @media (max-width: 600px) {

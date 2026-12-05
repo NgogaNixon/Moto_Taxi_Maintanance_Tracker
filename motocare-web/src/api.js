@@ -15,6 +15,29 @@ export async function api(url, method = 'GET', body) {
   return { ok: response.ok, status: response.status, data }
 }
 
+const saved = {}
+
+export async function cachedGet(url, seconds = 60) {
+  const hit = saved[url]
+  if (hit && Date.now() - hit.time < seconds * 1000) {
+    return hit.result
+  }
+
+  const result = await api(url)
+  if (result.ok) {
+    saved[url] = { time: Date.now(), result }
+  }
+  return result
+}
+
+export function clearCache(url) {
+  if (url) {
+    delete saved[url]
+  } else {
+    Object.keys(saved).forEach((key) => delete saved[key])
+  }
+}
+
 export function errorText(result) {
   if (result.data && result.data.message) {
     return result.data.message

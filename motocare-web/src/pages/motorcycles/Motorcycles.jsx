@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '../../AuthContext.jsx'
 import { api, errorText } from '../../api.js'
-import PageShell from './PageShell.jsx'
+import './motorcycles.css'
 
 const emptyForm = { plateNumber: '', model: '', year: '', ownerId: '' }
 const maxYear = new Date().getFullYear() + 1
@@ -262,9 +262,10 @@ function MotorcycleList() {
 
 function Motorcycles() {
   return (
-    <PageShell title="Motorcycles" roles={['Admin', 'Mechanic', 'Owner']}>
+    <div className="moto-page">
+      <h1 className="page-title">Motorcycles</h1>
       <MotorcycleList />
-    </PageShell>
+    </div>
   )
 }
 

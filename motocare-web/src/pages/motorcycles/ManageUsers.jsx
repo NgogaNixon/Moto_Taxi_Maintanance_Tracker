@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api, errorText } from '../../api.js'
-import PageShell from './PageShell.jsx'
+import './motorcycles.css'
 
 const emptyForm = { fullName: '', email: '', password: '', role: 'Owner' }
 
@@ -241,9 +241,10 @@ function UserList() {
 
 function ManageUsers() {
   return (
-    <PageShell title="Manage users" roles={['Admin']}>
+    <div className="moto-page">
+      <h1 className="page-title">Manage users</h1>
       <UserList />
-    </PageShell>
+    </div>
   )
 }
 

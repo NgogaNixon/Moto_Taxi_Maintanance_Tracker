@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '../../AuthContext.jsx'
 import { api, errorText } from '../../api.js'
-import PageShell from './PageShell.jsx'
+import './motorcycles.css'
 
 const emptyForm = { name: '', location: '' }
 
@@ -194,9 +194,10 @@ function GarageList() {
 
 function Garages() {
   return (
-    <PageShell title="Garages" roles={['Admin', 'Mechanic', 'Owner']}>
+    <div className="moto-page">
+      <h1 className="page-title">Garages</h1>
       <GarageList />
-    </PageShell>
+    </div>
   )
 }
 
