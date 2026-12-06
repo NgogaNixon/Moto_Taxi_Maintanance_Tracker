@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { api, errorText } from '../api.js'
 import { money } from '../format.js'
-import './member4.css'
+import "../member4.css";
 
 const emptyForm = { id: null, name: '', price: '', stock: '' }
 
