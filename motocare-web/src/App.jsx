@@ -44,7 +44,7 @@ function App() {
 
 
                         {/* Member 4 routes go here */}
-                        <Route element={<RequireAuth roles={['Admin']} />}>
+                        <Route element={<RequireAuth roles={['Admin', 'Mechanic']} />}>
                             <Route path="/parts" element={<SpareParts />} />
                         </Route>
 

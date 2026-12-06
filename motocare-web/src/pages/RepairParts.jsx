@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { api, errorText } from '../api.js'
+import { api, cachedGet, clearCache, errorText } from '../api.js'
 import { money } from '../format.js'
 import '../member4.css'
 
@@ -17,7 +17,7 @@ function RepairPartsList({ repairId }) {
 
     useEffect(() => {
         Promise.all([
-            api('/api/spare-parts'),
+            cachedGet('/api/spare-parts'),
             api(`/api/repairs/${repairId}/parts`),
         ]).then(([partsResult, usedResult]) => {
             if (partsResult.ok) {
@@ -60,6 +60,8 @@ function RepairPartsList({ repairId }) {
             return
         }
 
+        clearCache('/api/spare-parts')
+
         const row = result.data
         setUsed([...used, row])
         setStock(stock.map((p) => (p.id === row.sparePartId ? { ...p, stock: row.stockLeft, isLow: row.isLow } : p)))
@@ -79,6 +81,8 @@ function RepairPartsList({ repairId }) {
             setError(errorText(result))
             return
         }
+
+        clearCache('/api/spare-parts')
 
         setUsed(used.filter((r) => r.id !== row.id))
         setStock(stock.map((p) => (
@@ -234,5 +238,3 @@ function RepairParts() {
 }
 
 export default RepairParts
-
-

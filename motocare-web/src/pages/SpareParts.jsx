@@ -1,11 +1,16 @@
 import { useEffect, useMemo, useState } from 'react'
-import { api, errorText } from '../api.js'
+import { Link } from 'react-router-dom'
+import { api, cachedGet, clearCache, errorText } from '../api.js'
+import { useAuth } from '../AuthContext.jsx'
 import { money } from '../format.js'
-import "../member4.css";
+import '../member4.css'
 
 const emptyForm = { id: null, name: '', price: '', stock: '' }
 
 function SpareParts() {
+    const { user } = useAuth()
+    const isAdmin = Boolean(user) && user.role === 'Admin'
+
     const [parts, setParts] = useState([])
     const [loading, setLoading] = useState(true)
     const [search, setSearch] = useState('')
@@ -15,7 +20,7 @@ function SpareParts() {
     const [busy, setBusy] = useState(false)
 
     useEffect(() => {
-        api('/api/spare-parts').then((result) => {
+        cachedGet('/api/spare-parts').then((result) => {
             if (result.ok) {
                 setParts(result.data)
             } else {
@@ -68,6 +73,8 @@ function SpareParts() {
             return
         }
 
+        clearCache('/api/spare-parts')
+
         if (form.id) {
             setParts(parts.map((p) => (p.id === form.id ? result.data : p)))
             setNotice('Spare part updated.')
@@ -91,6 +98,7 @@ function SpareParts() {
             return
         }
 
+        clearCache('/api/spare-parts')
         setParts(parts.filter((p) => p.id !== part.id))
         setNotice('Spare part deleted.')
     }
@@ -121,7 +129,7 @@ function SpareParts() {
             {error && <div className="alert alert-error" role="alert">{error}</div>}
             {notice && <div className="alert alert-ok" role="status">{notice}</div>}
 
-            {form && (
+            {isAdmin && form && (
                 <form className="panel" onSubmit={handleSave}>
                     <h2>{form.id ? 'Edit spare part' : 'Add spare part'}</h2>
                     <div className="form-grid">
@@ -183,7 +191,11 @@ function SpareParts() {
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                     />
-                    <button type="button" className="btn" onClick={startAdd}>+ Add spare part</button>
+                    {isAdmin ? (
+                        <button type="button" className="btn" onClick={startAdd}>+ Add spare part</button>
+                    ) : (
+                        <Link to="/repairs/parts" className="btn">Record parts used</Link>
+                    )}
                 </div>
 
                 {shown.length === 0 ? (
@@ -196,7 +208,7 @@ function SpareParts() {
                                 <th className="num">Price</th>
                                 <th className="num">Stock</th>
                                 <th>Status</th>
-                                <th></th>
+                                {isAdmin && <th></th>}
                             </tr>
                         </thead>
                         <tbody>
@@ -212,16 +224,18 @@ function SpareParts() {
                                             <span className="badge badge-ok">In stock</span>
                                         )}
                                     </td>
-                                    <td data-label="Actions">
-                                        <div className="row-actions">
-                                            <button type="button" className="btn btn-sm btn-outline" onClick={() => startEdit(part)}>
-                                                Edit
-                                            </button>
-                                            <button type="button" className="btn btn-sm btn-danger" onClick={() => handleDelete(part)}>
-                                                Delete
-                                            </button>
-                                        </div>
-                                    </td>
+                                    {isAdmin && (
+                                        <td data-label="Actions">
+                                            <div className="row-actions">
+                                                <button type="button" className="btn btn-sm btn-outline" onClick={() => startEdit(part)}>
+                                                    Edit
+                                                </button>
+                                                <button type="button" className="btn btn-sm btn-danger" onClick={() => handleDelete(part)}>
+                                                    Delete
+                                                </button>
+                                            </div>
+                                        </td>
+                                    )}
                                 </tr>
                             ))}
                         </tbody>
