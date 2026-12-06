@@ -16,6 +16,7 @@ import AccessDenied from './pages/AccessDenied.jsx'
 
 // Member 4 imports go here
 import SpareParts from './pages/SpareParts.jsx'
+import RepairParts from './pages/RepairParts.jsx'
 
 
 function NotBuilt() {
@@ -44,6 +45,12 @@ function App() {
                         {/* Member 4 routes go here */}
                         <Route element={<RequireAuth roles={['Admin']} />}>
                             <Route path="/parts" element={<SpareParts />} />
+                        </Route>
+
+                        {/* Member 4's NEW Repair Parts routes for Mechanics */}
+                        <Route element={<RequireAuth roles={['Mechanic']} />}>
+                            <Route path="/repairs/parts" element={<RepairParts />} />
+                            <Route path="/repairs/:repairId/parts" element={<RepairParts />} />
                         </Route>
 
 
