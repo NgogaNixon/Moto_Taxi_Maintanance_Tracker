@@ -12,7 +12,7 @@ using MotoCare.Api.Data;
 namespace MotoCare.Api.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261201151855_Member2_MotorcyclesGarages")]
+    [Migration("20261207100102_Member2_MotorcyclesGarages")]
     partial class Member2_MotorcyclesGarages
     {
         /// <inheritdoc />
@@ -102,6 +102,12 @@ namespace MotoCare.Api.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<bool>("MfaEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("MfaSecret")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("PasswordHash")
                         .IsRequired()
