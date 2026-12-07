@@ -10,7 +10,11 @@ function cleanPlate(plate) {
   return plate.replace(/\s/g, '').toUpperCase()
 }
 
-function MotorcycleList() {
+function countText(count) {
+  return count === 1 ? '1 motorcycle' : `${count} motorcycles`
+}
+
+function Motorcycles() {
   const { user } = useAuth()
   const isAdmin = user.role === 'Admin'
   const isOwner = user.role === 'Owner'
@@ -22,6 +26,7 @@ function MotorcycleList() {
   const [form, setForm] = useState(emptyForm)
   const [editingId, setEditingId] = useState(null)
   const [showForm, setShowForm] = useState(false)
+  const [confirmId, setConfirmId] = useState(null)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
@@ -49,6 +54,7 @@ function MotorcycleList() {
   function openAdd() {
     setForm(emptyForm)
     setEditingId(null)
+    setConfirmId(null)
     setShowForm(true)
     setError('')
     setMessage('')
@@ -62,12 +68,14 @@ function MotorcycleList() {
       ownerId: String(motorcycle.ownerId),
     })
     setEditingId(motorcycle.id)
+    setConfirmId(null)
     setShowForm(true)
     setError('')
     setMessage('')
   }
 
   function closeForm() {
+    setError('')
     setShowForm(false)
     setEditingId(null)
     setForm(emptyForm)
@@ -119,19 +127,16 @@ function MotorcycleList() {
       setMotorcycles([...motorcycles, saved].sort((a, b) => a.plateNumber.localeCompare(b.plateNumber)))
     }
 
-    setMessage(result.data.message)
+    setMessage(editingId ? `${saved.plateNumber} saved.` : `${saved.plateNumber} added.`)
     closeForm()
   }
 
   async function handleDelete(motorcycle) {
-    if (!window.confirm(`Delete motorcycle ${motorcycle.plateNumber}?`)) {
-      return
-    }
-
     setError('')
     setMessage('')
 
     const result = await api(`/api/motorcycles/${motorcycle.id}`, 'DELETE')
+    setConfirmId(null)
 
     if (!result.ok) {
       setError(errorText(result))
@@ -139,38 +144,50 @@ function MotorcycleList() {
     }
 
     setMotorcycles(motorcycles.filter((m) => m.id !== motorcycle.id))
-    setMessage(result.data.message)
+    setMessage(`${motorcycle.plateNumber} deleted.`)
   }
 
-  const shown = motorcycles.filter((m) => m.plateNumber.includes(cleanPlate(search)))
+  const term = cleanPlate(search)
+  const shown = motorcycles.filter((m) => m.plateNumber.includes(term))
+  const editing = motorcycles.find((m) => m.id === editingId)
+
+  let subText = `${countText(motorcycles.length)} registered in MotoCare.`
+  if (isOwner) {
+    subText = motorcycles.length === 0
+      ? 'Add your motorcycle so you can request services for it.'
+      : `${countText(motorcycles.length)} registered to you.`
+  }
 
   return (
-    <>
-      <div className="moto-tools">
-        <input
-          type="search"
-          placeholder="Search by plate number"
-          aria-label="Search by plate number"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
+    <div className="moto-page">
+      <div className="moto-head">
+        <div>
+          <h1 className="page-title">{isOwner ? 'My motorcycles' : 'Motorcycles'}</h1>
+          {loaded && <p className="page-sub">{subText}</p>}
+        </div>
         {canEdit && !showForm && (
           <button className="btn" onClick={openAdd}>Add motorcycle</button>
         )}
       </div>
 
       {showForm && (
-        <form className="moto-form card" onSubmit={handleSave}>
+        <form className="moto-form" onSubmit={handleSave}>
+          <h2>{editing ? `Edit ${editing.plateNumber}` : 'Add a motorcycle'}</h2>
+
           <div>
             <label htmlFor="plateNumber">Plate number</label>
             <input
               id="plateNumber"
               name="plateNumber"
+              className="moto-plate-input"
+              placeholder="RAD 123 A"
               value={form.plateNumber}
               onChange={handleChange}
               maxLength={20}
+              autoComplete="off"
               required
             />
+            <p className="moto-hint">Spaces are removed when you save.</p>
           </div>
 
           <div>
@@ -178,6 +195,7 @@ function MotorcycleList() {
             <input
               id="model"
               name="model"
+              placeholder="TVS King"
               value={form.model}
               onChange={handleChange}
               maxLength={100}
@@ -203,7 +221,7 @@ function MotorcycleList() {
             <div>
               <label htmlFor="ownerId">Owner</label>
               <select id="ownerId" name="ownerId" value={form.ownerId} onChange={handleChange} required>
-                <option value="">Choose owner</option>
+                <option value="">Choose an owner</option>
                 {owners.map((o) => (
                   <option key={o.id} value={o.id}>{o.fullName}</option>
                 ))}
@@ -211,60 +229,117 @@ function MotorcycleList() {
             </div>
           )}
 
+          {error && <div className="moto-msg moto-msg-error moto-form-msg" role="alert">{error}</div>}
+
           <div className="moto-form-actions">
             <button type="submit" className="btn" disabled={busy}>
-              {busy ? 'Saving...' : editingId ? 'Save changes' : 'Add'}
+              {busy ? 'Saving...' : editing ? 'Save changes' : 'Add motorcycle'}
             </button>
             <button type="button" className="btn btn-outline" onClick={closeForm}>Cancel</button>
           </div>
         </form>
       )}
 
-      {error && <div className="auth-error moto-message">{error}</div>}
-      {message && <div className="auth-success moto-message">{message}</div>}
+      {error && !showForm && <div className="moto-msg moto-msg-error" role="alert">{error}</div>}
+      {message && <div className="moto-msg moto-msg-ok" role="status">{message}</div>}
 
       {!loaded ? (
-        <p className="moto-empty">Loading...</p>
-      ) : shown.length === 0 ? (
-        <p className="moto-empty">No motorcycles found.</p>
+        <p className="page-note">Loading motorcycles...</p>
+      ) : motorcycles.length === 0 ? (
+        <div className="moto-empty">
+          <h2>No motorcycles yet</h2>
+          <p>
+            {isOwner
+              ? 'Add your motorcycle first. Then you can request a service and follow its repairs.'
+              : 'Motorcycles appear here once owners add them.'}
+          </p>
+          {canEdit && !showForm && (
+            <button className="btn" onClick={openAdd}>Add motorcycle</button>
+          )}
+        </div>
       ) : (
-        <table className="moto-table">
-          <thead>
-            <tr>
-              <th>Plate number</th>
-              <th>Model</th>
-              <th className="hide-sm">Year</th>
-              {!isOwner && <th className="hide-sm">Owner</th>}
-              {canEdit && <th><span className="hide-sm">Actions</span></th>}
-            </tr>
-          </thead>
-          <tbody>
-            {shown.map((m) => (
-              <tr key={m.id}>
-                <td>{m.plateNumber}</td>
-                <td>{m.model}</td>
-                <td className="hide-sm">{m.year}</td>
-                {!isOwner && <td className="hide-sm">{m.ownerName}</td>}
-                {canEdit && (
-                  <td>
-                    <button className="btn btn-outline btn-small" onClick={() => openEdit(m)}>Edit</button>
-                    <button className="btn btn-outline btn-small" onClick={() => handleDelete(m)}>Delete</button>
-                  </td>
-                )}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-    </>
-  )
-}
+        <>
+          <div className="moto-toolbar">
+            <label htmlFor="plateSearch">Find a plate</label>
+            <input
+              id="plateSearch"
+              type="search"
+              className="moto-plate-input"
+              placeholder="Type a plate number"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              autoComplete="off"
+            />
+          </div>
 
-function Motorcycles() {
-  return (
-    <div className="moto-page">
-      <h1 className="page-title">Motorcycles</h1>
-      <MotorcycleList />
+          {shown.length === 0 ? (
+            <div className="moto-empty">
+              <p>
+                No plate matches {term}.{' '}
+                <button className="moto-link-btn" onClick={() => setSearch('')}>Show all motorcycles</button>
+              </p>
+            </div>
+          ) : (
+            <table className="moto-table">
+              <thead>
+                <tr>
+                  <th>Plate</th>
+                  <th>Model</th>
+                  <th>Year</th>
+                  {!isOwner && <th>Owner</th>}
+                  {canEdit && <th><span className="visually-hidden">Actions</span></th>}
+                </tr>
+              </thead>
+              <tbody>
+                {shown.map((m) => (
+                  <tr key={m.id} className={confirmId === m.id ? 'is-confirming' : ''}>
+                    <td><span className="moto-plate">{m.plateNumber}</span></td>
+                    <td className="moto-strong">{m.model}</td>
+                    <td data-label="Year">{m.year}</td>
+                    {!isOwner && <td className="moto-muted" data-label="Owner">{m.ownerName}</td>}
+                    {canEdit && (
+                      <td>
+                        {confirmId === m.id ? (
+                          <span className="moto-actions">
+                            <span className="moto-confirm-text">Delete {m.plateNumber}? This cannot be undone.</span>
+                            <button className="btn moto-btn-danger moto-btn-small" onClick={() => handleDelete(m)}>
+                              Delete
+                            </button>
+                            <button
+                              className="btn btn-outline moto-btn-small"
+                              onClick={() => setConfirmId(null)}
+                              autoFocus
+                            >
+                              Keep
+                            </button>
+                          </span>
+                        ) : (
+                          <span className="moto-actions">
+                            <button
+                              className="btn btn-outline moto-btn-small"
+                              onClick={() => openEdit(m)}
+                              aria-label={`Edit ${m.plateNumber}`}
+                            >
+                              Edit
+                            </button>
+                            <button
+                              className="btn btn-outline moto-btn-small moto-btn-delete"
+                              onClick={() => setConfirmId(m.id)}
+                              aria-label={`Delete ${m.plateNumber}`}
+                            >
+                              Delete
+                            </button>
+                          </span>
+                        )}
+                      </td>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </>
+      )}
     </div>
   )
 }

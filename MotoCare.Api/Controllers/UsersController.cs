@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using MotoCare.Api.Data;
 using MotoCare.Api.Dtos;
 using MotoCare.Api.Models;
+using MotoCare.Api.Security;
 
 namespace MotoCare.Api.Controllers;
 
@@ -58,6 +59,10 @@ public class UsersController : ControllerBase
 
         var email = request.Email.Trim().ToLower();
 
+        var passwordProblem = PasswordRules.Check(request.Password, email);
+        if (passwordProblem != null)
+            return BadRequest(new { message = passwordProblem });
+
         if (await _context.Users.AnyAsync(u => u.Email == email))
             return BadRequest(new { message = "This email is already registered." });
 
@@ -90,6 +95,13 @@ public class UsersController : ControllerBase
             return BadRequest(new { message = "Role must be Mechanic or Owner." });
 
         var email = request.Email.Trim().ToLower();
+
+        if (!string.IsNullOrWhiteSpace(request.NewPassword))
+        {
+            var passwordProblem = PasswordRules.Check(request.NewPassword, email);
+            if (passwordProblem != null)
+                return BadRequest(new { message = passwordProblem });
+        }
 
         if (await _context.Users.AnyAsync(u => u.Email == email && u.Id != id))
             return BadRequest(new { message = "This email is already registered." });

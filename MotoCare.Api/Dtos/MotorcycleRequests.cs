@@ -33,7 +33,7 @@ public class CreateUserRequest
     [Required, EmailAddress, StringLength(150)]
     public string Email { get; set; } = string.Empty;
 
-    [Required, StringLength(100, MinimumLength = 8)]
+    [Required, StringLength(100)]
     public string Password { get; set; } = string.Empty;
 
     [Required]
@@ -48,7 +48,7 @@ public class UpdateUserRequest
     [Required, EmailAddress, StringLength(150)]
     public string Email { get; set; } = string.Empty;
 
-    [StringLength(100, MinimumLength = 8)]
+    [StringLength(100)]
     public string? NewPassword { get; set; }
 
     [Required]
