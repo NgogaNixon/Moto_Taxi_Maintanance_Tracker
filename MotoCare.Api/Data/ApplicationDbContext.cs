@@ -1,4 +1,3 @@
-
 using Microsoft.EntityFrameworkCore;
 using MotoCare.Api.Models;
 
@@ -27,6 +26,21 @@ public class ApplicationDbContext : DbContext
             .HasIndex(u => u.Email)
             .IsUnique();
 
+        // --- YOUR RULES (Member 4) ---
+        modelBuilder.Entity<SparePart>()
+            .HasIndex(p => p.Name)
+            .IsUnique();
+
+        modelBuilder.Entity<RepairPart>()
+            .HasOne(r => r.SparePart)
+            .WithMany()
+            .HasForeignKey(r => r.SparePartId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<RepairPart>()
+            .HasIndex(r => r.RepairId);
+
+        // --- MEMBER 3'S RULES ---
         modelBuilder.Entity<Motorcycle>()
             .HasIndex(m => m.PlateNumber)
             .IsUnique();
@@ -84,3 +98,5 @@ public class ApplicationDbContext : DbContext
             .OnDelete(DeleteBehavior.Restrict);
     }
 }
+
+

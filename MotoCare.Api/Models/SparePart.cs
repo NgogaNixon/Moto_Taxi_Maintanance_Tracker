@@ -1,4 +1,3 @@
-﻿
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -18,3 +17,4 @@ public class SparePart
 
     public int Stock { get; set; }
 }
+
