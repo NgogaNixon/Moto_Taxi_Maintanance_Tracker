@@ -1,4 +1,9 @@
+<<<<<<< HEAD
 ﻿using System.ComponentModel.DataAnnotations.Schema;
+=======
+﻿
+using System.ComponentModel.DataAnnotations.Schema;
+>>>>>>> origin/repairs
 
 namespace MotoCare.Api.Models;
 
@@ -10,6 +15,11 @@ public class RepairPart
 
     public int SparePartId { get; set; }
 
+<<<<<<< HEAD
+=======
+    public Repair? Repair { get; set; }
+
+>>>>>>> origin/repairs
     public SparePart? SparePart { get; set; }
 
     public int Quantity { get; set; }

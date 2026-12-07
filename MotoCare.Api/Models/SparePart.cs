@@ -1,4 +1,9 @@
+<<<<<<< HEAD
 ﻿using System.ComponentModel.DataAnnotations;
+=======
+﻿
+using System.ComponentModel.DataAnnotations;
+>>>>>>> origin/repairs
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace MotoCare.Api.Models;

@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using MotoCare.Api.Data;
 using MotoCare.Api.Dtos;
 using MotoCare.Api.Models;
-using System.Security.Claims; 
+using System.Security.Claims;
 
 namespace MotoCare.Api.Controllers;
 
@@ -23,7 +23,6 @@ public class RepairPartsController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetAll(int repairId)
     {
-        // ADDED SECURITY CHECK
         if (!await IsMyRepair(repairId))
             return NotFound(new { message = "This repair was not found." });
 
@@ -47,7 +46,6 @@ public class RepairPartsController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> Add(int repairId, AddRepairPartRequest request)
     {
-        // ADDED SECURITY CHECK
         if (!await IsMyRepair(repairId))
             return NotFound(new { message = "This repair was not found." });
 
@@ -99,7 +97,6 @@ public class RepairPartsController : ControllerBase
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Remove(int repairId, int id)
     {
-        // ADDED SECURITY CHECK
         if (!await IsMyRepair(repairId))
             return NotFound(new { message = "This repair was not found." });
 
@@ -131,10 +128,13 @@ public class RepairPartsController : ControllerBase
         });
     }
 
-    // 
     private async Task<bool> IsMyRepair(int repairId)
     {
         var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
         return await _context.Repairs.AnyAsync(r => r.Id == repairId && r.MechanicId == userId);
     }
 }
+
+
+
+

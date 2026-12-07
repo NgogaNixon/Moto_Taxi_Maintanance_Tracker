@@ -11,7 +11,10 @@ import AccessDenied from './pages/AccessDenied.jsx'
 // Member 2 imports go here
 
 
-// Member 3 imports go here
+
+import Request from './pages/Request.jsx'
+import NewRequest from './pages/NewRequest.jsx'
+import RequestDetails from './pages/RequestDetails.jsx'
 
 
 // Member 4 imports go here
@@ -41,7 +44,13 @@ function App() {
                         {/* Member 2 routes go here */}
 
 
+<<<<<<< HEAD
                         {/* Member 3 routes go here */}
+=======
+                      <Route path="/requests" element={<Request />} />
+                      <Route path="/requests/new" element={<NewRequest />} />
+                      <Route path="/requests/:id" element={<RequestDetails />} />
+>>>>>>> origin/repairs
 
 
                         {/* Member 4 routes go here */}
