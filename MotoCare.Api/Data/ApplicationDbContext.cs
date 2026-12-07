@@ -16,12 +16,11 @@ public class ApplicationDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        
+
         modelBuilder.Entity<User>()
             .HasIndex(u => u.Email)
             .IsUnique();
 
-        // 
         modelBuilder.Entity<SparePart>()
             .HasIndex(p => p.Name)
             .IsUnique();
@@ -34,5 +33,18 @@ public class ApplicationDbContext : DbContext
 
         modelBuilder.Entity<RepairPart>()
             .HasIndex(r => r.RepairId);
+
+        //
+        modelBuilder.Entity<RepairPart>()
+            .HasOne<Repair>()
+            .WithMany()
+            .HasForeignKey(r => r.RepairId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
+
+
+
+
 }
+
+

@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using MotoCare.Api.Data;
 using MotoCare.Api.Dtos;
 using MotoCare.Api.Models;
+using System.Security.Claims; 
 
 namespace MotoCare.Api.Controllers;
 
@@ -22,6 +23,10 @@ public class RepairPartsController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetAll(int repairId)
     {
+        // ADDED SECURITY CHECK
+        if (!await IsMyRepair(repairId))
+            return NotFound(new { message = "This repair was not found." });
+
         var parts = await _context.RepairParts
             .Where(r => r.RepairId == repairId)
             .OrderBy(r => r.Id)
@@ -42,6 +47,10 @@ public class RepairPartsController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> Add(int repairId, AddRepairPartRequest request)
     {
+        // ADDED SECURITY CHECK
+        if (!await IsMyRepair(repairId))
+            return NotFound(new { message = "This repair was not found." });
+
         var partId = request.SparePartId;
         var quantity = request.Quantity;
 
@@ -90,6 +99,10 @@ public class RepairPartsController : ControllerBase
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Remove(int repairId, int id)
     {
+        // ADDED SECURITY CHECK
+        if (!await IsMyRepair(repairId))
+            return NotFound(new { message = "This repair was not found." });
+
         var repairPart = await _context.RepairParts.FirstOrDefaultAsync(r => r.Id == id && r.RepairId == repairId);
         if (repairPart == null)
             return NotFound(new { message = "This part was not found on this repair." });
@@ -117,6 +130,11 @@ public class RepairPartsController : ControllerBase
             isLow = stockLeft <= SparePart.LowStockLevel
         });
     }
+
+    // 
+    private async Task<bool> IsMyRepair(int repairId)
+    {
+        var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        return await _context.Repairs.AnyAsync(r => r.Id == repairId && r.MechanicId == userId);
+    }
 }
-
-

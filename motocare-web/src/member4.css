@@ -205,7 +205,6 @@
             margin-bottom: 12px;
             border: 1px solid var(--border);
             border-radius: 12px;
-
         }
 
         .m4 .tbl td {
@@ -224,3 +223,30 @@
                 color: var(--muted);
             }
 }
+
+
+.m4 .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.m4 .tab {
+    padding: 8px 14px;
+    font-size: 0.95em;
+    font-weight: 600;
+    color: var(--text);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+    .m4 .tab.active {
+        color: var(--primary-text);
+        background: var(--primary);
+        border-color: var(--primary);
+    }
+
+
