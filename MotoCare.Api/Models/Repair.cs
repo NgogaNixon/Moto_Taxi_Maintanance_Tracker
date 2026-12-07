@@ -1,5 +1,4 @@
-﻿
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace MotoCare.Api.Models;
 
@@ -30,3 +29,5 @@ public class Repair
 
     public User? Mechanic { get; set; }
 }
+
+

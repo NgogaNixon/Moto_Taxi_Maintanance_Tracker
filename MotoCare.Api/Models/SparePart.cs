@@ -1,9 +1,4 @@
-<<<<<<< HEAD
-﻿using System.ComponentModel.DataAnnotations;
-=======
-﻿
 using System.ComponentModel.DataAnnotations;
->>>>>>> origin/repairs
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace MotoCare.Api.Models;
@@ -22,3 +17,4 @@ public class SparePart
 
     public int Stock { get; set; }
 }
+

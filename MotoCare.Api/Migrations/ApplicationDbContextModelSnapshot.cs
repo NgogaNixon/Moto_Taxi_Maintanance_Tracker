@@ -22,11 +22,7 @@ namespace MotoCare.Api.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-<<<<<<< HEAD
-            modelBuilder.Entity("MotoCare.Api.Models.RepairPart", b =>
-=======
-            modelBuilder.Entity("MotoCare.Api.Models.Motorcycle", b =>
->>>>>>> origin/repairs
+            modelBuilder.Entity("MotoCare.Api.Models.Garage", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -34,7 +30,98 @@ namespace MotoCare.Api.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-<<<<<<< HEAD
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Garages");
+                });
+
+            modelBuilder.Entity("MotoCare.Api.Models.Motorcycle", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Model")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("OwnerId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("PlateNumber")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int>("Year")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OwnerId");
+
+                    b.ToTable("Motorcycles");
+                });
+
+            modelBuilder.Entity("MotoCare.Api.Models.Repair", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("GarageId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("LabourCost")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("MechanicId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("NextServiceDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<int>("ServiceRequestId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GarageId");
+
+                    b.HasIndex("MechanicId");
+
+                    b.HasIndex("ServiceRequestId")
+                        .IsUnique();
+
+                    b.ToTable("Repairs");
+                });
+
+            modelBuilder.Entity("MotoCare.Api.Models.RepairPart", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
                     b.Property<int>("Quantity")
                         .HasColumnType("int");
 
@@ -54,53 +141,6 @@ namespace MotoCare.Api.Migrations
                     b.HasIndex("SparePartId");
 
                     b.ToTable("RepairParts");
-                });
-
-            modelBuilder.Entity("MotoCare.Api.Models.SparePart", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("Name")
-=======
-                    b.Property<string>("Model")
->>>>>>> origin/repairs
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-<<<<<<< HEAD
-                    b.Property<decimal>("Price")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<int>("Stock")
-=======
-                    b.Property<int>("OwnerId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("PlateNumber")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
-
-                    b.Property<int>("Year")
->>>>>>> origin/repairs
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-<<<<<<< HEAD
-                    b.HasIndex("Name")
-                        .IsUnique();
-
-                    b.ToTable("SpareParts");
-=======
-                    b.HasIndex("OwnerId");
-
-                    b.ToTable("Motorcycles");
                 });
 
             modelBuilder.Entity("MotoCare.Api.Models.ServiceRequest", b =>
@@ -150,7 +190,33 @@ namespace MotoCare.Api.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("ServiceRequests");
->>>>>>> origin/repairs
+                });
+
+            modelBuilder.Entity("MotoCare.Api.Models.SparePart", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<decimal>("Price")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("Stock")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("SpareParts");
                 });
 
             modelBuilder.Entity("MotoCare.Api.Models.User", b =>
@@ -197,17 +263,6 @@ namespace MotoCare.Api.Migrations
                     b.ToTable("Users");
                 });
 
-<<<<<<< HEAD
-            modelBuilder.Entity("MotoCare.Api.Models.RepairPart", b =>
-                {
-                    b.HasOne("MotoCare.Api.Models.SparePart", "SparePart")
-                        .WithMany()
-                        .HasForeignKey("SparePartId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("SparePart");
-=======
             modelBuilder.Entity("MotoCare.Api.Models.Motorcycle", b =>
                 {
                     b.HasOne("MotoCare.Api.Models.User", "Owner")
@@ -217,6 +272,50 @@ namespace MotoCare.Api.Migrations
                         .IsRequired();
 
                     b.Navigation("Owner");
+                });
+
+            modelBuilder.Entity("MotoCare.Api.Models.Repair", b =>
+                {
+                    b.HasOne("MotoCare.Api.Models.Garage", null)
+                        .WithMany()
+                        .HasForeignKey("GarageId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("MotoCare.Api.Models.User", "Mechanic")
+                        .WithMany()
+                        .HasForeignKey("MechanicId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("MotoCare.Api.Models.ServiceRequest", "ServiceRequest")
+                        .WithOne()
+                        .HasForeignKey("MotoCare.Api.Models.Repair", "ServiceRequestId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Mechanic");
+
+                    b.Navigation("ServiceRequest");
+                });
+
+            modelBuilder.Entity("MotoCare.Api.Models.RepairPart", b =>
+                {
+                    b.HasOne("MotoCare.Api.Models.Repair", "Repair")
+                        .WithMany()
+                        .HasForeignKey("RepairId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("MotoCare.Api.Models.SparePart", "SparePart")
+                        .WithMany()
+                        .HasForeignKey("SparePartId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Repair");
+
+                    b.Navigation("SparePart");
                 });
 
             modelBuilder.Entity("MotoCare.Api.Models.ServiceRequest", b =>
@@ -241,7 +340,6 @@ namespace MotoCare.Api.Migrations
             modelBuilder.Entity("MotoCare.Api.Models.Motorcycle", b =>
                 {
                     b.Navigation("ServiceRequests");
->>>>>>> origin/repairs
                 });
 #pragma warning restore 612, 618
         }
