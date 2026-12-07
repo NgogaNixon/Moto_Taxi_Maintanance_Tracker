@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api, errorText } from '../api.js'
 import { money } from '../format.js'
-import './member4.css'
+import '../member4.css'
 
 function formatDate(value) {
     return value ? new Date(value).toLocaleDateString() : 'Not set'
