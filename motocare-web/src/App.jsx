@@ -9,7 +9,9 @@ import Dashboard from './pages/Dashboard.jsx'
 import AccessDenied from './pages/AccessDenied.jsx'
 
 // Member 2 imports go here
-
+import Motorcycles from './pages/motorcycles/Motorcycles.jsx'
+import Garages from './pages/motorcycles/Garages.jsx'
+import ManageUsers from './pages/motorcycles/ManageUsers.jsx'
 
 
 import Request from './pages/Request.jsx'
@@ -38,7 +40,15 @@ function App() {
             <Route path="/access-denied" element={<AccessDenied />} />
 
             {/* Member 2 routes go here */}
-
+            <Route element={<RequireAuth roles={['Admin', 'Mechanic', 'Owner']} />}>
+              <Route path="/motorcycles" element={<Motorcycles />} />
+            </Route>
+            <Route element={<RequireAuth roles={['Admin', 'Mechanic']} />}>
+              <Route path="/garages" element={<Garages />} />
+            </Route>
+            <Route element={<RequireAuth roles={['Admin']} />}>
+              <Route path="/users" element={<ManageUsers />} />
+            </Route>
 
                       <Route path="/requests" element={<Request />} />
                       <Route path="/requests/new" element={<NewRequest />} />

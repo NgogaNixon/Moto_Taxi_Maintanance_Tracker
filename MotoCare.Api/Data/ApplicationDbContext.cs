@@ -28,6 +28,10 @@ public class ApplicationDbContext : DbContext
             .IsUnique();
 
         modelBuilder.Entity<Motorcycle>()
+            .HasIndex(m => m.PlateNumber)
+            .IsUnique();
+
+        modelBuilder.Entity<Motorcycle>()
             .HasOne(m => m.Owner)
             .WithMany()
             .HasForeignKey(m => m.OwnerId)

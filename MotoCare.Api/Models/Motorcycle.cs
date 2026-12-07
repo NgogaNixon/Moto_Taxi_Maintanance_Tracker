@@ -1,4 +1,4 @@
-﻿
+
 using System.ComponentModel.DataAnnotations;
 
 namespace MotoCare.Api.Models;
@@ -24,4 +24,3 @@ public class Motorcycle
     public ICollection<ServiceRequest> ServiceRequests { get; set; }
         = new List<ServiceRequest>();
 }
-
