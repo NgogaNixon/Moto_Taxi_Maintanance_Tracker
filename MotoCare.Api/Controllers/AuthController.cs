@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using MotoCare.Api.Data;
 using MotoCare.Api.Dtos;
@@ -19,13 +20,16 @@ public class AuthController : ControllerBase
 {
     private readonly ApplicationDbContext _context;
     private readonly PasswordHasher<User> _hasher = new();
+    private readonly ILogger<AuthController> _logger;
 
-    public AuthController(ApplicationDbContext context)
+    public AuthController(ApplicationDbContext context, ILogger<AuthController> logger)
     {
         _context = context;
+        _logger = logger;
     }
 
     [HttpPost("register")]
+    [EnableRateLimiting("login")]
     public async Task<IActionResult> Register(RegisterRequest request)
     {
         var email = request.Email.Trim().ToLower();
@@ -52,17 +56,24 @@ public class AuthController : ControllerBase
     }
 
     [HttpPost("login")]
+    [EnableRateLimiting("login")]
     public async Task<IActionResult> Login(LoginRequest request)
     {
         var email = request.Email.Trim().ToLower();
         var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
 
         if (user == null)
+        {
+            _logger.LogWarning("Failed login: unknown email.");
             return Unauthorized(new { message = "Wrong email or password." });
+        }
 
         var result = _hasher.VerifyHashedPassword(user, user.PasswordHash, request.Password);
         if (result == PasswordVerificationResult.Failed)
+        {
+            _logger.LogWarning("Failed login: wrong password for user {UserId}.", user.Id);
             return Unauthorized(new { message = "Wrong email or password." });
+        }
 
         if (user.Role == "Admin")
         {
@@ -114,7 +125,10 @@ public class AuthController : ControllerBase
 
         var totp = new Totp(Base32Encoding.ToBytes(user.MfaSecret));
         if (!totp.VerifyTotp(code.Trim(), out _, VerificationWindow.RfcSpecifiedNetworkDelay))
+        {
+            _logger.LogWarning("Failed login: wrong MFA code for user {UserId}.", user.Id);
             return Unauthorized(new { message = "Wrong or expired code." });
+        }
 
         if (!user.MfaEnabled)
         {
