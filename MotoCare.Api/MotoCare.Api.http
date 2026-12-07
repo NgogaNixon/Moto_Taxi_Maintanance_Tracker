@@ -1,3 +1,97 @@
-@MotoCare.Api_HostAddress = http://localhost:5222
+@api = https://localhost:7251
+@adminEmail = admin@motocare.com
+@adminPassword = <your admin password>
+@ownerPassword = Kigali-Moto#2026x
+
+### Health and running version
+GET {{api}}/api/health
+
+### 1. Admin login step 1: password only (returns mfaRequired, no session yet)
+POST {{api}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "{{adminEmail}}", "password": "{{adminPassword}}" }
+
+### 2. Admin login step 2: password + 6-digit code from the authenticator app
+POST {{api}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "{{adminEmail}}", "password": "{{adminPassword}}", "code": "123456" }
+
+### 3. Admin adds a garage
+POST {{api}}/api/garages
+Content-Type: application/json
+
+{ "name": "Remera Garage", "location": "Kigali, Gasabo" }
+
+### 4. Admin adds a mechanic and an owner
+POST {{api}}/api/users
+Content-Type: application/json
+
+{ "fullName": "Eric Mechanic", "email": "eric.mech@example.com", "password": "{{ownerPassword}}", "role": "Mechanic" }
 
 ###
+POST {{api}}/api/users
+Content-Type: application/json
+
+{ "fullName": "Jean Owner", "email": "jean.owner@example.com", "password": "{{ownerPassword}}", "role": "Owner" }
+
+### 5. Admin adds a spare part
+POST {{api}}/api/spare-parts
+Content-Type: application/json
+
+{ "name": "Brake pads", "price": 5000, "stock": 10 }
+
+### 6. Owner logs in (owners and mechanics have no MFA step)
+POST {{api}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "jean.owner@example.com", "password": "{{ownerPassword}}" }
+
+### 7. Owner registers a motorcycle (saved as RAD123A)
+POST {{api}}/api/motorcycles
+Content-Type: application/json
+
+{ "plateNumber": "rad 123 a", "model": "TVS HLX 125", "year": 2022 }
+
+### 8. Owner requests a service
+POST {{api}}/api/requests
+Content-Type: application/json
+
+{ "motorcycleId": 1, "serviceType": "Brake repair", "description": "Brakes squeak", "priority": "High" }
+
+### 9. Admin (logged in again) sees pending requests, 50 per page
+GET {{api}}/api/requests/admin?status=Pending&page=1
+
+### 10. Admin assigns the request to a garage and a mechanic
+PUT {{api}}/api/requests/1/assign
+Content-Type: application/json
+
+{ "garageId": 1, "mechanicId": 2, "adminNotes": "Please check the front brake too" }
+
+### 11. Mechanic (logged in) sees the job
+GET {{api}}/api/jobs
+
+### 12. Mechanic records parts used (stock goes down)
+POST {{api}}/api/repairs/1/parts
+Content-Type: application/json
+
+{ "sparePartId": 1, "quantity": 2 }
+
+### 13. Mechanic completes the job
+PUT {{api}}/api/jobs/1
+Content-Type: application/json
+
+{ "labourCost": 8000, "notes": "Changed pads", "complete": true, "nextServiceDate": "2027-03-01" }
+
+### 14. Owner sees the total cost (labour + parts)
+GET {{api}}/api/my-repairs
+
+### 15. Domain rule failure: the same plate again is refused with 400
+POST {{api}}/api/motorcycles
+Content-Type: application/json
+
+{ "plateNumber": "RAD123A", "model": "TVS HLX 125", "year": 2022 }
+
+### 16. Security: an owner calling an admin endpoint gets 403
+GET {{api}}/api/users

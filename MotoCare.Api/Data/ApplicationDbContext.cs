@@ -90,12 +90,6 @@ public class ApplicationDbContext : DbContext
             .WithMany()
             .HasForeignKey(p => p.RepairId)
             .OnDelete(DeleteBehavior.Restrict);
-
-        modelBuilder.Entity<RepairPart>()
-            .HasOne(p => p.SparePart)
-            .WithMany()
-            .HasForeignKey(p => p.SparePartId)
-            .OnDelete(DeleteBehavior.Restrict);
     }
 }
 

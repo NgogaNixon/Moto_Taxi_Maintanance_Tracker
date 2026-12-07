@@ -1,0 +1,10 @@
+{
+  "owners": 300,
+  "motorcycles": 600,
+  "requests": 3000,
+  "mechanics": 20,
+  "garages": 10,
+  "spareParts": 40,
+  "completedJobs": 2025,
+  "demoPassword": "see DEMO_PASSWORD in perf/seed.py"
+}

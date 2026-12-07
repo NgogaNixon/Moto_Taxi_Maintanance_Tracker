@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { cachedGet, errorText } from '../api.js'
+import { statusClass } from '../requestStatus.js'
 
 function RequestDetails() {
     const { id } = useParams()
@@ -57,7 +58,7 @@ function RequestDetails() {
                 <div className="request-card">
                     <h2>{request.serviceType}</h2>
 
-                    <p><strong>Status:</strong> {request.status}</p>
+                    <p><strong>Status:</strong> <span className={statusClass(request.status)}>{request.status}</span></p>
                     <p><strong>Priority:</strong> {request.priority || 'Normal'}</p>
                     <p><strong>Motorcycle:</strong> {request.motorcycle}</p>
                     <p><strong>Description:</strong> {request.description}</p>
@@ -71,6 +72,14 @@ function RequestDetails() {
                         <strong>Admin notes:</strong>{' '}
                         {request.adminNotes || 'No notes yet'}
                     </p>
+                    {request.garage && <p><strong>Garage:</strong> {request.garage}</p>}
+                    {request.mechanic && <p><strong>Mechanic:</strong> {request.mechanic}</p>}
+                    {request.completedAt && (
+                        <p><strong>Completed:</strong> {new Date(request.completedAt).toLocaleDateString()}</p>
+                    )}
+                    {request.nextServiceDate && (
+                        <p><strong>Next service:</strong> {new Date(request.nextServiceDate).toLocaleDateString()}</p>
+                    )}
                 </div>
             )}
         </div>

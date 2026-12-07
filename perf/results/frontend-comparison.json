@@ -1,0 +1,44 @@
+{
+  "label": "frontend-comparison",
+  "page": "Admin opens Service requests (default tab: Pending)",
+  "how": "Production build served by vite preview, browser pane. SPA navigation /dashboard -> /requests. Time from navigation until the first request card is in the DOM (MutationObserver, no timers). 8 runs each, first run dropped, median of the other 7. Same API process, same data (perf/results/dataset.json), same machine, measured one after the other.",
+  "before": {
+    "version": "page calls GET /api/requests and filters 3000 requests in the browser",
+    "runsMs": [
+      192,
+      175,
+      179,
+      175,
+      163,
+      171,
+      186
+    ],
+    "median": {
+      "msToList": 175,
+      "apiMs": 127,
+      "responseKB": 1054,
+      "cardsRendered": 450,
+      "domNodesInMain": 5870
+    }
+  },
+  "after": {
+    "version": "page calls GET /api/requests/admin?status=Pending&page=1 (50 per page, counts included)",
+    "runsMs": [
+      58,
+      51,
+      115,
+      81,
+      65,
+      62,
+      58
+    ],
+    "median": {
+      "msToList": 62,
+      "apiMs": 47,
+      "responseKB": 16,
+      "cardsRendered": 50,
+      "domNodesInMain": 672
+    }
+  },
+  "limits": "Timing stops when the cards are in the DOM, before paint, so the old version's real cost (painting 5870 elements) is larger than shown. Only one browser and one machine."
+}

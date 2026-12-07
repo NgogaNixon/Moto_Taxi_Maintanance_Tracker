@@ -5,6 +5,8 @@ VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MotoCare.Api", "MotoCare.Api\MotoCare.Api.csproj", "{EDEE4BD8-8C18-4DA6-8215-C82FA7F7220B}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MotoCare.Tests", "MotoCare.Tests\MotoCare.Tests.csproj", "{B1538B0A-85C3-475C-9D05-A8B3AC1C60CD}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -18,5 +20,9 @@ Global
 		{EDEE4BD8-8C18-4DA6-8215-C82FA7F7220B}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{EDEE4BD8-8C18-4DA6-8215-C82FA7F7220B}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{EDEE4BD8-8C18-4DA6-8215-C82FA7F7220B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B1538B0A-85C3-475C-9D05-A8B3AC1C60CD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B1538B0A-85C3-475C-9D05-A8B3AC1C60CD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B1538B0A-85C3-475C-9D05-A8B3AC1C60CD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B1538B0A-85C3-475C-9D05-A8B3AC1C60CD}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

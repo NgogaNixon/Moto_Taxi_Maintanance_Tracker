@@ -1,3 +1,4 @@
+using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -8,6 +9,11 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+builder.WebHost.ConfigureKestrel(options =>
+{
+    options.Limits.MaxRequestBodySize = 64 * 1024;
+});
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
@@ -32,6 +38,28 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
 
 builder.Services.AddAuthorization();
 
+var loginLimit = builder.Configuration.GetValue("RateLimit:LoginPerMinute", 10);
+
+builder.Services.AddRateLimiter(options =>
+{
+    options.AddPolicy("login", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = loginLimit,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0
+            }));
+
+    options.OnRejected = async (context, token) =>
+    {
+        context.HttpContext.Response.StatusCode = 429;
+        await context.HttpContext.Response.WriteAsJsonAsync(
+            new { message = "Too many attempts. Please wait a minute and try again." }, token);
+    };
+});
+
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
@@ -45,17 +73,34 @@ using (var scope = app.Services.CreateScope())
 
     if (!db.Users.Any(u => u.Role == "Admin"))
     {
-        var admin = new User
+        var adminEmail = app.Configuration["SeedAdmin:Email"];
+        var adminPassword = app.Configuration["SeedAdmin:Password"];
+
+        if (string.IsNullOrWhiteSpace(adminEmail) || string.IsNullOrWhiteSpace(adminPassword))
         {
-            FullName = "Admin",
-            Email = "admin@motocare.com",
-            Role = "Admin"
-        };
-        admin.PasswordHash = new PasswordHasher<User>().HashPassword(admin, "Admin123!");
-        db.Users.Add(admin);
-        db.SaveChanges();
+            app.Logger.LogWarning("No admin account exists. Set SeedAdmin:Email and SeedAdmin:Password (see README) and restart.");
+        }
+        else
+        {
+            var admin = new User
+            {
+                FullName = "Admin",
+                Email = adminEmail.Trim().ToLower(),
+                Role = "Admin"
+            };
+            admin.PasswordHash = new PasswordHasher<User>().HashPassword(admin, adminPassword);
+            db.Users.Add(admin);
+            db.SaveChanges();
+            app.Logger.LogInformation("Admin account created for {Email}.", admin.Email);
+        }
     }
 }
+
+app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
+{
+    context.Response.StatusCode = 500;
+    await context.Response.WriteAsJsonAsync(new { message = "Something went wrong. Please try again." });
+}));
 
 if (app.Environment.IsDevelopment())
 {
@@ -65,9 +110,21 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseRateLimiter();
+
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
 
+app.MapGet("/api/health", () => Results.Ok(new
+{
+    status = "ok",
+    commit = Environment.GetEnvironmentVariable("RENDER_GIT_COMMIT")
+        ?? Environment.GetEnvironmentVariable("GIT_COMMIT")
+        ?? "local"
+}));
+
 app.Run();
+
+public partial class Program { }

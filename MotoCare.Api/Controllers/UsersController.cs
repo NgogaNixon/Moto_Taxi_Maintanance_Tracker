@@ -109,6 +109,9 @@ public class UsersController : ControllerBase
         if (user.Role == "Owner" && request.Role != "Owner" && await _context.Motorcycles.AnyAsync(m => m.OwnerId == id))
             return BadRequest(new { message = "This owner still has motorcycles, so the role cannot be changed." });
 
+        if (user.Role == "Mechanic" && request.Role != "Mechanic" && await _context.Repairs.AnyAsync(r => r.MechanicId == id))
+            return BadRequest(new { message = "This mechanic has jobs, so the role cannot be changed." });
+
         user.FullName = request.FullName.Trim();
         user.Email = email;
         user.Role = request.Role;

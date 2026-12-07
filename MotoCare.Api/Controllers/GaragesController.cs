@@ -41,9 +41,14 @@ public class GaragesController : ControllerBase
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Create(GarageRequest request)
     {
+        var name = request.Name.Trim();
+
+        if (await NameTaken(name, 0))
+            return BadRequest(new { message = "A garage with this name already exists." });
+
         var garage = new Garage
         {
-            Name = request.Name.Trim(),
+            Name = name,
             Location = request.Location.Trim()
         };
 
@@ -62,12 +67,23 @@ public class GaragesController : ControllerBase
         if (garage == null)
             return NotFound(new { message = "Garage not found." });
 
-        garage.Name = request.Name.Trim();
+        var name = request.Name.Trim();
+
+        if (await NameTaken(name, id))
+            return BadRequest(new { message = "A garage with this name already exists." });
+
+        garage.Name = name;
         garage.Location = request.Location.Trim();
 
         await _context.SaveChangesAsync();
 
         return Ok(new { message = "Garage updated." });
+    }
+
+    private async Task<bool> NameTaken(string name, int exceptId)
+    {
+        var lower = name.ToLower();
+        return await _context.Garages.AnyAsync(g => g.Id != exceptId && g.Name.ToLower() == lower);
     }
 
     [HttpDelete("{id}")]

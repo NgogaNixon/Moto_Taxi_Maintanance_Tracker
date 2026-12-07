@@ -113,3 +113,106 @@ flowchart LR
 - Each user only sees the pages for their role
 - Admins log in with an extra security step
 - Users must log in before using the system
+
+## Run it on your PC
+
+### Prerequisites
+
+- .NET 8 SDK
+- SQL Server LocalDB (comes with Visual Studio) or any SQL Server
+- Node.js 20 or newer
+- Python 3.10+ (only for the load-test scripts)
+- An authenticator app (Google Authenticator, Microsoft Authenticator, ...) for the admin login
+
+### Configuration
+
+Secrets are never stored in the repository. The connection string in `appsettings.json` uses
+Windows login to LocalDB, so it has no password. The first admin account is read from configuration.
+Set it once with user secrets (stored in your user profile, outside the project):
+
+```
+cd MotoCare.Api
+dotnet user-secrets set "SeedAdmin:Email" "admin@motocare.com"
+dotnet user-secrets set "SeedAdmin:Password" "<a strong password of your choice>"
+```
+
+On a server use environment variables instead: `SeedAdmin__Email`, `SeedAdmin__Password` and
+`ConnectionStrings__DefaultConnection`. The admin is only created when no admin exists yet.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `ConnectionStrings:DefaultConnection` | LocalDB `MotoCareApiDB` | Database |
+| `SeedAdmin:Email`, `SeedAdmin:Password` | none | First admin account |
+| `RateLimit:LoginPerMinute` | 10 | Login and register attempts per minute per IP address |
+
+### Start
+
+1. API: `dotnet run --project MotoCare.Api --launch-profile https` (https://localhost:7251).
+   The database and tables are created automatically on the first run.
+2. Website: `cd motocare-web`, `npm install`, `npm run dev`, then open http://localhost:5173.
+3. Log in with the admin email and password. The first time, add the setup key it shows to your
+   authenticator app, then enter the 6-digit code. After that, every admin login needs the code.
+
+If the API stops with **"There is already an object named 'Garages' in the database"**, your
+database was made with the old migrations (they were reset to one `InitialCreate`). Delete your
+local database once and run the API again:
+
+```
+dotnet ef database drop --force --project MotoCare.Api
+```
+
+### Demo accounts and sample data
+
+`perf/seed.py` fills an **empty** database with synthetic data through the API: 300 owners,
+600 motorcycles, 3000 service requests, 20 mechanics, 10 garages and 40 spare parts. All names and
+plates are made up. Demo accounts are `owner001@demo.motocare` ... `owner300@demo.motocare` and
+`mechanic01@demo.motocare` ... `mechanic20@demo.motocare`; their password is `DEMO_PASSWORD` in
+`perf/seed.py` (demo data only, never use it for real accounts).
+
+```
+python perf/seed.py --admin-email admin@motocare.com --admin-password "<your admin password>"
+```
+
+To run it, start the API with a higher login limit, for example
+`dotnet run --project MotoCare.Api --launch-profile https -- --RateLimit:LoginPerMinute=100000`.
+
+### Automated tests
+
+```
+dotnet test MotoCare.Tests
+```
+
+The tests start the real API in memory, create a throwaway database, and delete it at the end.
+They cover the full repair workflow, domain-rule failures (duplicate plate, duplicate garage,
+not enough stock, editing a completed job, a past next-service date) and the security rules
+(login required, MFA, roles, ownership, rate limit, safe error messages). To use another SQL
+Server, set `TEST_SQL`, for example `Server=localhost,1433;User Id=sa;Password=...;TrustServerCertificate=True`.
+
+### API description and example requests
+
+- OpenAPI: `docs/openapi.json`, and Swagger UI at https://localhost:7251/swagger while the API runs.
+- Example requests for the main workflow: `MotoCare.Api/MotoCare.Api.http` (open it in Visual Studio
+  or VS Code and click "Send request").
+- Health and running version: `GET /api/health` returns the commit the server was built from.
+
+### Load test
+
+```
+python perf/loadtest.py --label my-run --admin-email admin@motocare.com --admin-password "<password>"
+```
+
+Results are saved in `perf/results/`. The method and the before/after numbers are in
+`docs/technical-report.md`.
+
+### CI/CD
+
+`.github/workflows/ci.yml` runs on every pull request and every push to `main`: it builds the API,
+runs the tests against a throwaway SQL Server, and lints and builds the website. On `main`, after the
+tests pass, it triggers the Render deploy (secret `RENDER_DEPLOY_HOOK_URL`) and waits until
+`API_URL/api/health` reports the new commit.
+
+## More documents
+
+- `docs/technical-report.md`: problem, architecture, data model, security, performance
+- `docs/contributions.md`: who did what
+- `docs/member4-parts-reports.md`: parts, costs and reports
