@@ -107,6 +107,9 @@ using (var scope = app.Services.CreateScope())
             app.Logger.LogInformation("Admin account created for {Email}.", admin.Email);
         }
     }
+
+    if (app.Configuration.GetValue<bool>("SeedDemo"))
+        DemoData.Add(db);
 }
 
 app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
