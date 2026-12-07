@@ -1,0 +1,23 @@
+{
+  "label": "frontend-baseline",
+  "page": "Admin opens Service requests (default tab: Pending)",
+  "how": "Production build (vite preview), Chrome-based browser pane, SPA navigation /dashboard -> /requests, time until the first request card is painted. 8 runs, first (cold) run dropped, median of the rest.",
+  "dataset": "perf/results/dataset.json (3000 requests, 450 pending)",
+  "runsMs": [
+    417,
+    353,
+    303,
+    268,
+    333,
+    370,
+    439
+  ],
+  "median": {
+    "msToList": 353,
+    "apiMs": 163,
+    "responseKB": 1054,
+    "cardsRendered": 450,
+    "domNodesInMain": 5870
+  },
+  "note": "First measurement. Paint-based timing (two animation frames after the first card). Kept for reference; the comparison below uses the timer-free method for both versions."
+}

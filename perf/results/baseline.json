@@ -1,0 +1,99 @@
+{
+  "label": "baseline",
+  "time": "2026-12-07T17:30:54+00:00",
+  "environment": {
+    "machine": "Windows-11-10.0.22000-SP0",
+    "cpus": 8,
+    "python": "3.14.8",
+    "api": "https://localhost:7251"
+  },
+  "dataset": {
+    "owners": 300,
+    "motorcycles": 600,
+    "requests": 3000,
+    "mechanics": 20,
+    "garages": 10,
+    "spareParts": 40,
+    "completedJobs": 2025,
+    "demoPassword": "see DEMO_PASSWORD in perf/seed.py"
+  },
+  "settings": {
+    "virtualUsers": 20,
+    "durationSeconds": 60,
+    "warmupSeconds": 10,
+    "adminRequestsCall": "/api/requests",
+    "mix": {
+      "owner repair costs": "30% /api/my-repairs",
+      "owner requests": "20% /api/requests",
+      "mechanic jobs": "20% /api/jobs",
+      "admin requests page": "15% /api/requests",
+      "admin plate search": "10% /api/motorcycles?plate=RA",
+      "garages": "5% /api/garages"
+    }
+  },
+  "overall": {
+    "requests": 7966,
+    "rps": 132.8,
+    "errorRate": 0.0,
+    "p50ms": 47.5,
+    "p95ms": 780.1,
+    "p99ms": 901.6,
+    "avgKB": 164.3
+  },
+  "byEndpoint": {
+    "owner repair costs": {
+      "requests": 2374,
+      "rps": 39.6,
+      "errorRate": 0.0,
+      "p50ms": 46.4,
+      "p95ms": 89.8,
+      "p99ms": 118.2,
+      "avgKB": 2.4
+    },
+    "owner requests": {
+      "requests": 1615,
+      "rps": 26.9,
+      "errorRate": 0.0,
+      "p50ms": 12.9,
+      "p95ms": 62.0,
+      "p99ms": 90.0,
+      "avgKB": 3.5
+    },
+    "mechanic jobs": {
+      "requests": 1558,
+      "rps": 26.0,
+      "errorRate": 0.0,
+      "p50ms": 73.2,
+      "p95ms": 139.5,
+      "p99ms": 177.9,
+      "avgKB": 41.4
+    },
+    "admin requests page": {
+      "requests": 1167,
+      "rps": 19.4,
+      "errorRate": 0.0,
+      "p50ms": 749.9,
+      "p95ms": 934.9,
+      "p99ms": 1095.6,
+      "avgKB": 1054.2
+    },
+    "admin plate search": {
+      "requests": 813,
+      "rps": 13.6,
+      "errorRate": 0.0,
+      "p50ms": 15.4,
+      "p95ms": 62.4,
+      "p99ms": 86.1,
+      "avgKB": 2.9
+    },
+    "garages": {
+      "requests": 439,
+      "rps": 7.3,
+      "errorRate": 0.0,
+      "p50ms": 10.9,
+      "p95ms": 55.3,
+      "p99ms": 86.2,
+      "avgKB": 0.6
+    }
+  }
+}
