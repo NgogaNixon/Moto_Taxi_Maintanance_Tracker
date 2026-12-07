@@ -8,5 +8,7 @@ export const menuItems = [
     { path: '/garages', label: 'Garages', short: 'GR', roles: ['Admin'] },
     { path: '/reports', label: 'Reports', short: 'RP', roles: ['Admin'] },
     { path: '/users', label: 'Manage users', short: 'US', roles: ['Admin'] },
+    { path: '/my-repairs', label: 'Repair costs', short: 'RC', roles: ['Owner'] },
 ]
+
 

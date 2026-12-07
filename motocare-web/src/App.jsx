@@ -18,6 +18,7 @@ import AccessDenied from './pages/AccessDenied.jsx'
 import SpareParts from './pages/SpareParts.jsx'
 import RepairParts from './pages/RepairParts.jsx'
 import Reports from './pages/Reports.jsx'
+import MyRepairs from './pages/MyRepairs.jsx'
 
 
 function NotBuilt() {
@@ -59,6 +60,10 @@ function App() {
                             <Route path="/reports" element={<Reports />} />
                         </Route>
 
+                        <Route element={<RequireAuth roles={['Owner']} />}>
+                            <Route path="/my-repairs" element={<MyRepairs />} />
+                        </Route>
+
 
                         <Route path="*" element={<NotBuilt />} />
                     </Route>
@@ -69,3 +74,4 @@ function App() {
 }
 
 export default App
+
