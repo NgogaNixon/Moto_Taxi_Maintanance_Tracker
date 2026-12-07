@@ -124,7 +124,7 @@ function Motorcycles() {
     if (editingId) {
       setMotorcycles(motorcycles.map((m) => (m.id === editingId ? saved : m)))
     } else {
-      setMotorcycles([...motorcycles, saved].sort((a, b) => a.plateNumber.localeCompare(b.plateNumber)))
+      setMotorcycles([saved, ...motorcycles])
     }
 
     setMessage(editingId ? `${saved.plateNumber} saved.` : `${saved.plateNumber} added.`)

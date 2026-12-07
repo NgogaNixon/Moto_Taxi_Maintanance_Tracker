@@ -38,7 +38,7 @@ public class MotorcyclesController : ControllerBase
         }
 
         var motorcycles = await query
-            .OrderBy(m => m.PlateNumber)
+            .OrderByDescending(m => m.Id)
             .Select(m => new
             {
                 m.Id,
