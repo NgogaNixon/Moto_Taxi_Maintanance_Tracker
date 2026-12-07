@@ -1,0 +1,9 @@
+.git
+.github
+**/bin
+**/obj
+**/node_modules
+motocare-web/dist
+MotoCare.Tests
+perf
+docs

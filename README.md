@@ -211,6 +211,19 @@ runs the tests against a throwaway SQL Server, and lints and builds the website.
 tests pass, it triggers the Render deploy (secret `RENDER_DEPLOY_HOOK_URL`) and waits until
 `API_URL/api/health` reports the new commit.
 
+## Put it online (Render)
+
+The `Dockerfile` builds the website and the API into one app. The API serves the website pages too.
+
+1. On Render, create a free **PostgreSQL** database.
+2. Create a **Web Service** from this repository with the **Docker** runtime.
+3. Add these environment variables:
+   - `DATABASE_URL`: the database's Internal Database URL
+   - `SeedAdmin__Email` and `SeedAdmin__Password`: the first admin account
+4. Deploy. Open `/api/health` to check it runs.
+
+When `DATABASE_URL` is set, the API uses PostgreSQL and creates the tables on first start. Without it, the API uses SQL Server as before.
+
 ## More documents
 
 - `docs/technical-report.md`: problem, architecture, data model, security, performance

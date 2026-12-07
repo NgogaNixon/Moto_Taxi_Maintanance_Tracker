@@ -5,10 +5,20 @@ using Microsoft.EntityFrameworkCore;
 using MotoCare.Api.Data;
 using MotoCare.Api.Models;
 
+AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
+
 var builder = WebApplication.CreateBuilder(args);
 
+var databaseUrl = builder.Configuration["DATABASE_URL"];
+var usePostgres = !string.IsNullOrWhiteSpace(databaseUrl);
+
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+{
+    if (usePostgres)
+        options.UseNpgsql(PostgresUrl.ToConnectionString(databaseUrl!));
+    else
+        options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
+});
 
 builder.WebHost.ConfigureKestrel(options =>
 {
@@ -69,7 +79,10 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-    db.Database.Migrate();
+    if (usePostgres)
+        db.Database.EnsureCreated();
+    else
+        db.Database.Migrate();
 
     if (!db.Users.Any(u => u.Role == "Admin"))
     {
@@ -110,6 +123,9 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
 app.UseRateLimiter();
 
 app.UseAuthentication();
@@ -124,6 +140,8 @@ app.MapGet("/api/health", () => Results.Ok(new
         ?? Environment.GetEnvironmentVariable("GIT_COMMIT")
         ?? "local"
 }));
+
+app.MapFallbackToFile("index.html");
 
 app.Run();
 
