@@ -50,7 +50,6 @@ public class MyRepairsController : ControllerBase
                 r.CompletedAt,
                 r.NextServiceDate,
                 r.Labour,
-                r.Parts,
                 r.Total,
                 parts = items
                     .Where(i => i.RepairId == r.RepairId)
