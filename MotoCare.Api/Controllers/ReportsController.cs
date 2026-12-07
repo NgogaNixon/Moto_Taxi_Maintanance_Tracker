@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MotoCare.Api.Data;
 using MotoCare.Api.Models;
-using MotoCare.Api.Services; // 
+using MotoCare.Api.Services;
 
 namespace MotoCare.Api.Controllers;
 
@@ -31,8 +31,6 @@ public class ReportsController : ControllerBase
 
         return Ok(new { level = SparePart.LowStockLevel, parts });
     }
-
-    //
 
     [HttpGet("repairs-per-motorcycle")]
     public async Task<IActionResult> RepairsPerMotorcycle()
@@ -103,4 +101,40 @@ public class ReportsController : ControllerBase
 
         return Ok(result);
     }
+
+    // --- NEW MONTHLY INCOME METHOD ---
+    [HttpGet("monthly-income")]
+    public async Task<IActionResult> MonthlyIncome()
+    {
+        var rows = await (
+            from r in _context.Repairs
+            join g in _context.Garages on (int?)r.GarageId equals (int?)g.Id
+            where r.CompletedAt != null
+            select new
+            {
+                RepairId = r.Id,
+                GarageName = g.Name,
+                CompletedAt = (DateTime?)r.CompletedAt,
+                Labour = (decimal?)r.LabourCost
+            }).AsNoTracking().ToListAsync();
+
+        var partsTotals = await RepairCosts.PartsTotalsAsync(_context);
+
+        var result = rows
+            .GroupBy(x => new { x.GarageName, x.CompletedAt!.Value.Year, x.CompletedAt!.Value.Month })
+            .Select(g => new
+            {
+                garage = g.Key.GarageName,
+                month = $"{g.Key.Year}-{g.Key.Month:00}",
+                repairs = g.Count(),
+                income = g.Sum(x => (x.Labour ?? 0) + partsTotals.GetValueOrDefault(x.RepairId))
+            })
+            .OrderByDescending(x => x.month)
+            .ThenBy(x => x.garage)
+            .ToList();
+
+        return Ok(result);
+    }
 }
+
+

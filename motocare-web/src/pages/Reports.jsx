@@ -56,6 +56,20 @@ const tabs = [
             ['Days overdue', 'daysOverdue', 'late'],
         ],
     },
+    // --- NEW TAB ADDED HERE ---
+    {
+        id: 'income',
+        label: 'Monthly income per garage',
+        path: '/api/reports/monthly-income',
+        rows: (data) => data,
+        empty: 'No completed repairs yet.',
+        columns: [
+            ['Garage', 'garage', 'text'],
+            ['Month', 'month', 'text'],
+            ['Repairs', 'repairs', 'num'],
+            ['Income', 'income', 'money'],
+        ],
+    },
 ]
 
 function cell(value, kind) {
@@ -153,7 +167,4 @@ function Reports() {
 }
 
 export default Reports
-
-
-
 
