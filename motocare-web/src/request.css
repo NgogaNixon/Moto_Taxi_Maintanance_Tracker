@@ -222,3 +222,28 @@
         font-size: 1.1rem;
     }
 }
+
+.request-status.is-pending {
+    color: var(--primary-text);
+    background: var(--primary);
+    border-color: var(--primary);
+}
+
+.request-status.is-assigned,
+.request-status.is-in-progress {
+    color: var(--bg);
+    background: var(--text);
+    border-color: var(--text);
+}
+
+.request-status.is-completed {
+    color: #ffffff;
+    background: var(--ok);
+    border-color: var(--ok);
+}
+
+.request-status.is-rejected {
+    color: #ffffff;
+    background: var(--danger);
+    border-color: var(--danger);
+}

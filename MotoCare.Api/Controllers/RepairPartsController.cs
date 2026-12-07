@@ -49,6 +49,9 @@ public class RepairPartsController : ControllerBase
         if (!await IsMyRepair(repairId))
             return NotFound(new { message = "This repair was not found." });
 
+        if (await IsCompleted(repairId))
+            return BadRequest(new { message = "This job is completed, so its parts cannot be changed." });
+
         var partId = request.SparePartId;
         var quantity = request.Quantity;
 
@@ -100,6 +103,9 @@ public class RepairPartsController : ControllerBase
         if (!await IsMyRepair(repairId))
             return NotFound(new { message = "This repair was not found." });
 
+        if (await IsCompleted(repairId))
+            return BadRequest(new { message = "This job is completed, so its parts cannot be changed." });
+
         var repairPart = await _context.RepairParts.FirstOrDefaultAsync(r => r.Id == id && r.RepairId == repairId);
         if (repairPart == null)
             return NotFound(new { message = "This part was not found on this repair." });
@@ -126,6 +132,11 @@ public class RepairPartsController : ControllerBase
             stockLeft,
             isLow = stockLeft <= SparePart.LowStockLevel
         });
+    }
+
+    private async Task<bool> IsCompleted(int repairId)
+    {
+        return await _context.Repairs.AnyAsync(r => r.Id == repairId && r.CompletedAt != null);
     }
 
     private async Task<bool> IsMyRepair(int repairId)

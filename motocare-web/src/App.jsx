@@ -17,6 +17,7 @@ import ManageUsers from './pages/motorcycles/ManageUsers.jsx'
 import Request from './pages/Request.jsx'
 import NewRequest from './pages/NewRequest.jsx'
 import RequestDetails from './pages/RequestDetails.jsx'
+import Jobs from './pages/Jobs.jsx'
 
 
 // Member 4 imports go here
@@ -55,9 +56,16 @@ function App() {
                         </Route>
 
                         {/* Member 3 routes go here */}
-                        <Route path="/requests" element={<Request />} />
-                        <Route path="/requests/new" element={<NewRequest />} />
-                        <Route path="/requests/:id" element={<RequestDetails />} />
+                        <Route element={<RequireAuth roles={['Admin', 'Owner']} />}>
+                            <Route path="/requests" element={<Request />} />
+                            <Route path="/requests/:id" element={<RequestDetails />} />
+                        </Route>
+                        <Route element={<RequireAuth roles={['Owner']} />}>
+                            <Route path="/requests/new" element={<NewRequest />} />
+                        </Route>
+                        <Route element={<RequireAuth roles={['Mechanic']} />}>
+                            <Route path="/jobs" element={<Jobs />} />
+                        </Route>
 
 
                         {/* Member 4 routes go here */}

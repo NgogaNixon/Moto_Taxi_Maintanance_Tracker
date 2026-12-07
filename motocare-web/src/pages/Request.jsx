@@ -2,8 +2,16 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { cachedGet, errorText } from '../api.js'
+import { useAuth } from '../AuthContext.jsx'
+import AdminRequests from './AdminRequests.jsx'
+import { statusClass } from '../requestStatus.js'
 
 function Request() {
+    const { user } = useAuth()
+    return user.role === 'Admin' ? <AdminRequests /> : <OwnerRequests />
+}
+
+function OwnerRequests() {
     const [requests, setRequests] = useState([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
@@ -75,7 +83,7 @@ function Request() {
                         <article className="request-card" key={item.id}>
                             <div className="request-card-top">
                                 <h2>{item.serviceType}</h2>
-                                <span className="request-status">
+                                <span className={statusClass(item.status)}>
                                     {item.status}
                                 </span>
                             </div>

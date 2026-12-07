@@ -49,7 +49,9 @@ public static class RepairCosts
             .AsNoTracking()
             .ToListAsync();
 
-        var partsTotals = await PartsTotalsAsync(context);
+        var partsTotals = await PartsTotalsAsync(
+            context,
+            ownerId == null ? null : repairs.Select(r => r.RepairId).ToList());
 
         return repairs.Select(r => new RepairCostRow
         {
@@ -67,9 +69,15 @@ public static class RepairCosts
     }
 
     public static async Task<Dictionary<int, decimal>> PartsTotalsAsync(
-        ApplicationDbContext context)
+        ApplicationDbContext context,
+        List<int>? repairIds = null)
     {
-        return await context.RepairParts
+        var parts = context.RepairParts.AsQueryable();
+
+        if (repairIds != null)
+            parts = parts.Where(p => repairIds.Contains(p.RepairId));
+
+        return await parts
             .GroupBy(p => p.RepairId)
             .Select(g => new
             {
