@@ -12,8 +12,8 @@ using MotoCare.Api.Data;
 namespace MotoCare.Api.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261207122451_FixMergeConflict")]
-    partial class FixMergeConflict
+    [Migration("20261207150047_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -33,10 +33,15 @@ namespace MotoCare.Api.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("Name")
+                    b.Property<string>("Location")
                         .IsRequired()
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.HasKey("Id");
 
@@ -70,6 +75,9 @@ namespace MotoCare.Api.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("OwnerId");
+
+                    b.HasIndex("PlateNumber")
+                        .IsUnique();
 
                     b.ToTable("Motorcycles");
                 });
