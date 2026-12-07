@@ -13,7 +13,10 @@ import Motorcycles from './pages/motorcycles/Motorcycles.jsx'
 import Garages from './pages/motorcycles/Garages.jsx'
 import ManageUsers from './pages/motorcycles/ManageUsers.jsx'
 
-// Member 3 imports go here
+
+import Request from './pages/Request.jsx'
+import NewRequest from './pages/NewRequest.jsx'
+import RequestDetails from './pages/RequestDetails.jsx'
 
 
 // Member 4 imports go here
@@ -47,7 +50,9 @@ function App() {
               <Route path="/users" element={<ManageUsers />} />
             </Route>
 
-            {/* Member 3 routes go here */}
+                      <Route path="/requests" element={<Request />} />
+                      <Route path="/requests/new" element={<NewRequest />} />
+                      <Route path="/requests/:id" element={<RequestDetails />} />
 
 
             {/* Member 4 routes go here */}

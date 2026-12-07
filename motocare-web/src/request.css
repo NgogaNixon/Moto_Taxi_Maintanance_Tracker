@@ -23,3 +23,202 @@
 .content {
   padding-bottom: 6rem;
 }
+
+
+.request-page {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 1.5rem;
+}
+
+.request-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+    .request-heading .page-title {
+        margin: 0;
+        font-size: clamp(2rem, 5vw, 3rem);
+    }
+
+    .request-heading .page-sub {
+        color: var(--muted);
+        margin: 0.6rem 0 0;
+    }
+
+.request-list {
+    display: grid;
+    gap: 1rem;
+}
+
+.request-card,
+.request-form-card,
+.request-empty {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 5px solid var(--primary);
+    border-radius: 8px;
+    padding: 1.4rem;
+}
+
+.request-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.request-card h2,
+.request-empty h2 {
+    margin: 0;
+    font-size: 1.6rem;
+}
+
+.request-date,
+.request-hint {
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.request-details {
+    margin-top: 1rem;
+}
+
+    .request-details p {
+        margin: 0.5rem 0;
+        overflow-wrap: anywhere;
+    }
+
+.request-status {
+    display: inline-block;
+    padding: 0.35rem 0.8rem;
+    border-radius: 20px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    font-weight: 700;
+    font-size: 0.85rem;
+}
+
+.status-pending {
+    border-color: var(--primary);
+}
+
+.status-completed {
+    color: var(--ok);
+}
+
+.status-rejected {
+    color: var(--danger);
+}
+
+.request-form-card {
+    max-width: 720px;
+}
+
+    .request-form-card form {
+        display: grid;
+        gap: 0.7rem;
+    }
+
+    .request-form-card label {
+        font-weight: 700;
+        margin-top: 0.5rem;
+    }
+
+    .request-form-card input,
+    .request-form-card select,
+    .request-form-card textarea {
+        width: 100%;
+        padding: 0.8rem;
+        border: 1px solid var(--border);
+        border-radius: 5px;
+        background: var(--bg);
+        color: var(--text);
+        font: inherit;
+    }
+
+    .request-form-card textarea {
+        resize: vertical;
+    }
+
+.request-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    margin-top: 1rem;
+}
+
+    .request-form-actions .btn {
+        margin-left: 0;
+    }
+
+.request-error {
+    padding: 0.9rem;
+    margin: 1rem 0;
+    color: var(--danger);
+    background: var(--card);
+    border: 1px solid var(--danger);
+    border-radius: 5px;
+}
+
+.request-empty {
+    text-align: center;
+    padding: 2.5rem 1.5rem;
+}
+
+    .request-empty p {
+        color: var(--muted);
+    }
+
+    .request-empty .btn {
+        margin: 0.7rem 0 0;
+    }
+
+.request-message {
+    padding: 1rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+}
+
+.request-notes {
+    margin-top: 1rem;
+    padding: 1rem;
+    background: var(--bg);
+    border-radius: 5px;
+}
+
+@media (max-width: 600px) {
+    .request-page {
+        padding: 1rem 0.5rem;
+    }
+
+    .request-heading {
+        align-items: flex-start;
+    }
+
+    .request-form-card,
+    .request-card {
+        padding: 1rem;
+    }
+
+    .request-form-actions {
+        flex-direction: column;
+    }
+
+        .request-form-actions .btn {
+            text-align: center;
+            margin: 0;
+        }
+
+    .fab {
+        right: 0.7rem;
+        bottom: 0.7rem;
+        font-size: 1.1rem;
+    }
+}

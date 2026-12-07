@@ -1,3 +1,4 @@
+
 using System.ComponentModel.DataAnnotations;
 
 namespace MotoCare.Api.Models;
@@ -15,7 +16,11 @@ public class Motorcycle
     [Range(1980, 2100)]
     public int Year { get; set; }
 
+    [Required]
     public int OwnerId { get; set; }
 
     public User? Owner { get; set; }
+
+    public ICollection<ServiceRequest> ServiceRequests { get; set; }
+        = new List<ServiceRequest>();
 }

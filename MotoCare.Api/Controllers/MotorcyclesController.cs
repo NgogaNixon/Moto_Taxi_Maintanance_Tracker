@@ -1,3 +1,4 @@
+
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -23,7 +24,9 @@ public class MotorcyclesController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetAll(string? plate)
     {
-        var query = _context.Motorcycles.Include(m => m.Owner).AsQueryable();
+        var query = _context.Motorcycles
+            .Include(m => m.Owner)
+            .AsQueryable();
 
         if (IsOwner())
             query = query.Where(m => m.OwnerId == CurrentUserId());
@@ -53,7 +56,9 @@ public class MotorcyclesController : ControllerBase
     [HttpGet("{id}")]
     public async Task<IActionResult> GetOne(int id)
     {
-        var motorcycle = await _context.Motorcycles.Include(m => m.Owner).FirstOrDefaultAsync(m => m.Id == id);
+        var motorcycle = await _context.Motorcycles
+            .Include(m => m.Owner)
+            .FirstOrDefaultAsync(m => m.Id == id);
 
         if (motorcycle == null || !CanSee(motorcycle))
             return NotFound(new { message = "Motorcycle not found." });

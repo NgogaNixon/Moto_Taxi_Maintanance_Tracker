@@ -22,9 +22,10 @@ export function AuthProvider({ children }) {
       password,
       code: code || null,
     })
-    if (result.ok && !result.data.mfaRequired) {
-      setUser(result.data)
-    }
+      if (result.ok && !result.data.mfaRequired) {
+          clearCache()
+          setUser(result.data)
+      }
     return result
   }
 
